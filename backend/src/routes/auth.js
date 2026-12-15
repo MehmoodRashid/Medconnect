@@ -16,6 +16,7 @@ const { validateDoctorRegistration } = require('../utils/doctorValidators');
 const otp = require('../services/otpService');
 const session = require('../services/sessionService');
 const { HttpError } = require('../services/doctorService');
+const { route } = require('../utils/route');
 
 const router = express.Router();
 
@@ -73,7 +74,7 @@ async function startVerification(res, userId, next) {
 }
 
 // POST /api/auth/register/patient
-router.post('/register/patient', registerLimiter, async (req, res, next) => {
+router.post('/register/patient', registerLimiter, route(async (req, res, next) => {
   const { errors, value } = validatePatientRegistration(req.body);
   if (Object.keys(errors).length) return res.status(400).json({ message: 'Please fix the highlighted fields.', errors });
 
@@ -104,11 +105,11 @@ router.post('/register/patient', registerLimiter, async (req, res, next) => {
     conn.release();
   }
   await startVerification(res, userId, next);
-});
+}));
 
 // POST /api/auth/register/doctor
 // Self-registered doctors always start as 'unverified' (admin approval), in addition to email verification.
-router.post('/register/doctor', registerLimiter, async (req, res, next) => {
+router.post('/register/doctor', registerLimiter, route(async (req, res, next) => {
   const { errors, value } = validateDoctorRegistration(req.body);
   if (Object.keys(errors).length) return res.status(400).json({ message: 'Please fix the highlighted fields.', errors });
 
@@ -140,7 +141,7 @@ router.post('/register/doctor', registerLimiter, async (req, res, next) => {
     conn.release();
   }
   await startVerification(res, userId, next);
-});
+}));
 
 // POST /api/auth/login   step 1: check email + password, then email a code (all roles).
 router.post('/login', loginLimiter, async (req, res, next) => {

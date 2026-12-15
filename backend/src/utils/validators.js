@@ -1,7 +1,10 @@
 // Plain validation helpers (no libraries) so the rules are easy to read and explain.
 const GENDERS = ['male', 'female', 'other', 'prefer_not_to_say'];
 const { validateMobile } = require('./phoneRules');
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Plain addresses only. Characters such as , ; < > ( ) " make the mail library send to a different
+// address than the one stored, so a login code could reach someone else. Dots must be between other
+// characters, the part before @ is at most 64 long, and the last domain part starts with a letter.
+const EMAIL_RE = /^(?=.{1,64}@)[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/i;
 const PHONE_RE = /^[0-9+\-\s()]{7,20}$/;
 // Names: letters (any language), spaces, digits mixed with letters, and . ' - ( ) as used in real
 // and existing names (e.g. "Dr. O'Brien", "Ali Khan 2nd", "Demo Patient (sample)").

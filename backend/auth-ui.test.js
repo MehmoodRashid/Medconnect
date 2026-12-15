@@ -57,7 +57,7 @@ test('Pakistan mobile numbers', () => {
   assert.ok(validateMobile('+92304154252').error, 'too short');
   assert.ok(validateMobile('+9230415425261').error, 'too long');
   assert.ok(validateMobile('+924041542526').error, 'must start with 3 after +92');
-  assert.ok(validateMobile('+9203041542526').error, 'leading 0 must not be included');
+  assert.deepStrictEqual(validateMobile('+9203041542526'), { value: '+923041542526', country: 'PK' }, 'an extra leading 0 is removed before storing');
   assert.ok(validateMobile('+92 304 1542526').error, 'digits only (frontend removes spaces)');
   assert.ok(validateMobile('03041542526').error, 'needs +country code');
   assert.ok(validateMobile('+92923041542526').error, 'country code twice');
